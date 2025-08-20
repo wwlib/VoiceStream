@@ -14,6 +14,8 @@ export function VoiceChat() {
   const [messages, setMessages] = useState<ConversationMessage[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [audioBuffer, setAudioBuffer] = useState<ArrayBuffer[]>([]);
+  const [recordingStartTime, setRecordingStartTime] = useState<number | null>(null);
+  const [hasAudioData, setHasAudioData] = useState(false);
   
   const { toast } = useToast();
   const { connectionStatus, error: wsError, sendMessage, onMessage } = useWebSocket();
@@ -88,9 +90,30 @@ export function VoiceChat() {
   const handleToggleRecording = useCallback(async () => {
     if (isRecording) {
       stopRecording();
+      
+      // Check if we have sufficient recording time and audio data
+      const recordingDuration = recordingStartTime ? Date.now() - recordingStartTime : 0;
+      const minRecordingTime = 200; // Minimum 200ms of recording
+      
+      if (recordingDuration < minRecordingTime || !hasAudioData) {
+        toast({
+          title: "Recording Too Short",
+          description: "Please record for at least 200ms and speak into the microphone.",
+          variant: "destructive",
+        });
+        setRecordingStartTime(null);
+        setHasAudioData(false);
+        return;
+      }
+      
       // Commit the audio buffer
       sendMessage({ type: 'input_audio_buffer.commit' });
+      setRecordingStartTime(null);
+      setHasAudioData(false);
     } else {
+      setRecordingStartTime(Date.now());
+      setHasAudioData(false);
+      
       const success = await startRecording((audioData) => {
         // Send audio data to server
         const base64Audio = arrayBufferToBase64(audioData);
@@ -98,6 +121,7 @@ export function VoiceChat() {
           type: 'input_audio_buffer.append',
           data: { audio: base64Audio },
         });
+        setHasAudioData(true);
       });
       
       if (!success) {
@@ -106,9 +130,10 @@ export function VoiceChat() {
           description: "Could not access microphone. Please check permissions.",
           variant: "destructive",
         });
+        setRecordingStartTime(null);
       }
     }
-  }, [isRecording, startRecording, stopRecording, sendMessage, toast]);
+  }, [isRecording, startRecording, stopRecording, sendMessage, toast, recordingStartTime, hasAudioData]);
 
   // Handle permission request
   const handleRequestPermission = useCallback(async () => {

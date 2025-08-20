@@ -57,13 +57,26 @@ export function useAudio() {
           const inputBuffer = event.inputBuffer;
           const channelData = inputBuffer.getChannelData(0);
           
-          // Convert float32 to int16
-          const int16Array = new Int16Array(channelData.length);
+          // Check if there's actual audio activity (not just silence)
+          let hasAudio = false;
+          const threshold = 0.01; // Minimum amplitude threshold
           for (let i = 0; i < channelData.length; i++) {
-            int16Array[i] = Math.max(-32768, Math.min(32767, channelData[i] * 32768));
+            if (Math.abs(channelData[i]) > threshold) {
+              hasAudio = true;
+              break;
+            }
           }
           
-          onAudioData(int16Array.buffer);
+          // Only send audio data if there's actual audio activity
+          if (hasAudio) {
+            // Convert float32 to int16
+            const int16Array = new Int16Array(channelData.length);
+            for (let i = 0; i < channelData.length; i++) {
+              int16Array[i] = Math.max(-32768, Math.min(32767, channelData[i] * 32768));
+            }
+            
+            onAudioData(int16Array.buffer);
+          }
         }
       };
       

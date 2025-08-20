@@ -27,7 +27,7 @@ export function VoiceControls({
   const getStatusDetail = () => {
     if (!hasPermission) return 'Microphone access is required for voice chat';
     if (isProcessing) return 'AI is generating a response';
-    if (isRecording) return 'Speak clearly into your microphone';
+    if (isRecording) return 'Speak clearly for at least 200ms';
     return 'Make sure your microphone is enabled';
   };
 
