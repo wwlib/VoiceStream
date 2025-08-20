@@ -121,48 +121,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
             case 'conversation.item.input_audio_transcription.completed':
               // User's speech transcription completed
+              console.log('User transcript completed:', JSON.stringify(message, null, 2));
               const userMessage: ConversationMessage = {
                 id: message.item_id || 'user_' + Date.now(),
                 type: 'user',
-                content: message.transcript || '',
+                content: message.transcript || message.text || '',
                 timestamp: new Date().toISOString(),
               };
 
-              // Update conversation in storage
-              const userConversation = await storage.getConversation(sessionId);
-              if (userConversation) {
-                const updatedMessages = [...userConversation.messages, userMessage];
-                await storage.updateConversation(sessionId, updatedMessages);
-              }
+              if (userMessage.content) {
+                // Update conversation in storage
+                const userConversation = await storage.getConversation(sessionId);
+                if (userConversation) {
+                  const updatedMessages = [...userConversation.messages, userMessage];
+                  await storage.updateConversation(sessionId, updatedMessages);
+                }
 
-              // Forward to client
-              ws.send(JSON.stringify({
-                type: 'conversation.item.create',
-                data: userMessage,
-              }));
+                // Forward to client
+                ws.send(JSON.stringify({
+                  type: 'conversation.item.create',
+                  data: userMessage,
+                }));
+              }
               break;
 
             case 'response.audio_transcript.done':
               // Assistant's speech transcription completed
+              console.log('Assistant transcript completed:', JSON.stringify(message, null, 2));
               const assistantMessage: ConversationMessage = {
                 id: message.item_id || 'assistant_' + Date.now(),
                 type: 'assistant',
-                content: message.transcript || '',
+                content: message.transcript || message.text || '',
                 timestamp: new Date().toISOString(),
               };
 
-              // Update conversation in storage
-              const assistantConversation = await storage.getConversation(sessionId);
-              if (assistantConversation) {
-                const updatedMessages = [...assistantConversation.messages, assistantMessage];
-                await storage.updateConversation(sessionId, updatedMessages);
-              }
+              if (assistantMessage.content) {
+                // Update conversation in storage
+                const assistantConversation = await storage.getConversation(sessionId);
+                if (assistantConversation) {
+                  const updatedMessages = [...assistantConversation.messages, assistantMessage];
+                  await storage.updateConversation(sessionId, updatedMessages);
+                }
 
-              // Forward to client
-              ws.send(JSON.stringify({
-                type: 'conversation.item.create',
-                data: assistantMessage,
-              }));
+                // Forward to client
+                ws.send(JSON.stringify({
+                  type: 'conversation.item.create',
+                  data: assistantMessage,
+                }));
+              }
               break;
 
             case 'response.audio.delta':
@@ -198,10 +204,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
             case 'error':
               console.error('OpenAI error:', message);
-              ws.send(JSON.stringify({
-                type: 'error',
-                data: { message: message.error?.message || 'Unknown error' },
-              }));
+              // Only forward serious errors, not harmless ones
+              const errorMsg = message.error?.message || 'Unknown error';
+              if (!errorMsg.includes('input_audio_buffer_commit_empty') && 
+                  !errorMsg.includes('conversation_already_has_active_response')) {
+                ws.send(JSON.stringify({
+                  type: 'error',
+                  data: { message: errorMsg },
+                }));
+              }
               break;
           }
         } catch (error) {

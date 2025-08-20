@@ -44,7 +44,15 @@ export function useWebSocket() {
               setError(status.error);
             }
           } else if (message.type === 'error') {
-            setError(message.data.message);
+            // Only set error if it's not a harmless one
+            const errorMsg = message.data.message;
+            if (!errorMsg.includes('input_audio_buffer_commit_empty') && 
+                !errorMsg.includes('conversation_already_has_active_response')) {
+              setError(errorMsg);
+            } else {
+              // Clear error for harmless errors
+              setError(null);
+            }
           } else {
             // Handle other message types
             const handler = messageHandlersRef.current.get(message.type);
