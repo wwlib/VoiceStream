@@ -24,6 +24,7 @@ export function VoiceChat() {
     isPlaying, 
     hasPermission, 
     error: audioError, 
+    audioLevel,
     startRecording, 
     stopRecording, 
     playAudio, 
@@ -229,6 +230,7 @@ export function VoiceChat() {
             isRecording={isRecording}
             isProcessing={isProcessing || isPlaying}
             hasPermission={hasPermission}
+            audioLevel={audioLevel}
             onToggleRecording={handleToggleRecording}
             onRequestPermission={handleRequestPermission}
           />

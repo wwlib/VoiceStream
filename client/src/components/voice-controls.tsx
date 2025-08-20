@@ -6,6 +6,7 @@ interface VoiceControlsProps {
   isRecording: boolean;
   isProcessing: boolean;
   hasPermission: boolean | null;
+  audioLevel: number;
   onToggleRecording: () => void;
   onRequestPermission: () => void;
 }
@@ -14,6 +15,7 @@ export function VoiceControls({
   isRecording,
   isProcessing,
   hasPermission,
+  audioLevel,
   onToggleRecording,
   onRequestPermission,
 }: VoiceControlsProps) {
@@ -75,6 +77,25 @@ export function VoiceControls({
               {getButtonIcon()}
             </Button>
           </div>
+          
+          {/* Audio Level Meter */}
+          {hasPermission && (
+            <div className="w-full max-w-xs">
+              <div className="text-center mb-2">
+                <span className="text-xs text-slate-500">Audio Level: {(audioLevel * 100).toFixed(0)}%</span>
+              </div>
+              <div className="w-full bg-slate-200 rounded-full h-2">
+                <div 
+                  className={`h-2 rounded-full transition-all duration-75 ${
+                    audioLevel > 0.3 ? 'bg-green-500' : 
+                    audioLevel > 0.1 ? 'bg-yellow-500' : 
+                    'bg-slate-300'
+                  }`}
+                  style={{ width: `${Math.max(2, audioLevel * 100)}%` }}
+                ></div>
+              </div>
+            </div>
+          )}
           
           {/* Status Text */}
           <div className="text-center">

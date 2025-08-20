@@ -5,6 +5,7 @@ export function useAudio() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [audioLevel, setAudioLevel] = useState(0);
   
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -54,10 +55,19 @@ export function useAudio() {
       processorRef.current = audioContextRef.current.createScriptProcessor(1024, 1, 1);
       
       processorRef.current.onaudioprocess = (event) => {
+        const inputBuffer = event.inputBuffer;
+        const channelData = inputBuffer.getChannelData(0);
+        
+        // Calculate audio level for meter
+        let sum = 0;
+        for (let i = 0; i < channelData.length; i++) {
+          sum += channelData[i] * channelData[i];
+        }
+        const rms = Math.sqrt(sum / channelData.length);
+        const level = Math.min(1, rms * 10); // Amplify for visibility
+        setAudioLevel(level);
+        
         if (onAudioData && isRecording) {
-          const inputBuffer = event.inputBuffer;
-          const channelData = inputBuffer.getChannelData(0);
-          
           // Convert float32 to int16 - always send audio data while recording
           const int16Array = new Int16Array(channelData.length);
           for (let i = 0; i < channelData.length; i++) {
@@ -65,6 +75,7 @@ export function useAudio() {
           }
           
           onAudioData(int16Array.buffer);
+          console.log('Sending audio data, level:', level.toFixed(3));
         }
       };
       
@@ -95,6 +106,7 @@ export function useAudio() {
     }
     
     setIsRecording(false);
+    setAudioLevel(0);
   }, []);
 
   // Play audio from array buffer
@@ -147,6 +159,7 @@ export function useAudio() {
     isPlaying,
     hasPermission,
     error,
+    audioLevel,
     startRecording,
     stopRecording,
     playAudio,
