@@ -18,29 +18,39 @@ const VOICE_OPTIONS: VoiceOption[] = [
     description: 'Balanced and versatile voice'
   },
   {
+    id: 'ash',
+    name: 'Ash',
+    description: 'Smooth and mature tone'
+  },
+  {
+    id: 'ballad',
+    name: 'Ballad',
+    description: 'Melodic and expressive'
+  },
+  {
+    id: 'coral',
+    name: 'Coral',
+    description: 'Vibrant and cheerful'
+  },
+  {
     id: 'echo',
     name: 'Echo',
     description: 'Warm and friendly tone'
   },
   {
-    id: 'fable',
-    name: 'Fable',
-    description: 'Expressive and dynamic'
-  },
-  {
-    id: 'onyx',
-    name: 'Onyx',
-    description: 'Deep and authoritative'
-  },
-  {
-    id: 'nova',
-    name: 'Nova',
-    description: 'Bright and energetic'
+    id: 'sage',
+    name: 'Sage',
+    description: 'Wise and thoughtful'
   },
   {
     id: 'shimmer',
     name: 'Shimmer',
     description: 'Soft and soothing'
+  },
+  {
+    id: 'verse',
+    name: 'Verse',
+    description: 'Rhythmic and poetic'
   }
 ];
 
