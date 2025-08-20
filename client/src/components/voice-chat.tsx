@@ -41,9 +41,15 @@ export function VoiceChat() {
       }),
 
       onMessage('response.audio.delta', (data: { delta: string }) => {
-        // Accumulate audio data
-        const audioData = base64ToArrayBuffer(data.delta);
-        setAudioBuffer(prev => [...prev, audioData]);
+        try {
+          // Validate base64 before decoding
+          if (data.delta && typeof data.delta === 'string' && data.delta.length > 0) {
+            const audioData = base64ToArrayBuffer(data.delta);
+            setAudioBuffer(prev => [...prev, audioData]);
+          }
+        } catch (error) {
+          console.warn('Failed to decode audio delta:', error, 'data:', data);
+        }
       }),
 
       onMessage('response.audio.done', () => {

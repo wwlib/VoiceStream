@@ -1,10 +1,22 @@
 export function base64ToArrayBuffer(base64: string): ArrayBuffer {
-  const binaryString = window.atob(base64);
-  const bytes = new Uint8Array(binaryString.length);
-  for (let i = 0; i < binaryString.length; i++) {
-    bytes[i] = binaryString.charCodeAt(i);
+  try {
+    // Clean up the base64 string
+    const cleanBase64 = base64.replace(/[^A-Za-z0-9+/]/g, '');
+    
+    // Add padding if needed
+    const paddedBase64 = cleanBase64 + '==='.slice(0, (4 - cleanBase64.length % 4) % 4);
+    
+    const binaryString = window.atob(paddedBase64);
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+    return bytes.buffer;
+  } catch (error) {
+    console.error('Base64 decode error:', error, 'input:', base64);
+    // Return empty buffer on error
+    return new ArrayBuffer(0);
   }
-  return bytes.buffer;
 }
 
 export function arrayBufferToBase64(buffer: ArrayBuffer): string {

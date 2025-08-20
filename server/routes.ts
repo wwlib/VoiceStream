@@ -121,10 +121,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
             case 'response.audio.delta':
               // Forward audio data to client
-              ws.send(JSON.stringify({
-                type: 'response.audio.delta',
-                data: message.delta,
-              }));
+              if (message.delta) {
+                ws.send(JSON.stringify({
+                  type: 'response.audio.delta',
+                  data: { delta: message.delta },
+                }));
+              }
               break;
 
             case 'response.audio.done':
