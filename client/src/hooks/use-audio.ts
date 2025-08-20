@@ -17,10 +17,11 @@ export function useAudio() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ 
         audio: {
-          sampleRate: 16000,
+          sampleRate: 24000,
           channelCount: 1,
           echoCancellation: true,
           noiseSuppression: true,
+          autoGainControl: true,
         } 
       });
       
@@ -46,37 +47,24 @@ export function useAudio() {
 
     try {
       // Create audio context for processing
-      audioContextRef.current = new AudioContext({ sampleRate: 16000 });
+      audioContextRef.current = new AudioContext({ sampleRate: 24000 });
       const source = audioContextRef.current.createMediaStreamSource(streamRef.current!);
       
       // Create processor for real-time audio data
-      processorRef.current = audioContextRef.current.createScriptProcessor(4096, 1, 1);
+      processorRef.current = audioContextRef.current.createScriptProcessor(1024, 1, 1);
       
       processorRef.current.onaudioprocess = (event) => {
         if (onAudioData && isRecording) {
           const inputBuffer = event.inputBuffer;
           const channelData = inputBuffer.getChannelData(0);
           
-          // Check if there's actual audio activity (not just silence)
-          let hasAudio = false;
-          const threshold = 0.01; // Minimum amplitude threshold
+          // Convert float32 to int16 - always send audio data while recording
+          const int16Array = new Int16Array(channelData.length);
           for (let i = 0; i < channelData.length; i++) {
-            if (Math.abs(channelData[i]) > threshold) {
-              hasAudio = true;
-              break;
-            }
+            int16Array[i] = Math.max(-32768, Math.min(32767, channelData[i] * 32768));
           }
           
-          // Only send audio data if there's actual audio activity
-          if (hasAudio) {
-            // Convert float32 to int16
-            const int16Array = new Int16Array(channelData.length);
-            for (let i = 0; i < channelData.length; i++) {
-              int16Array[i] = Math.max(-32768, Math.min(32767, channelData[i] * 32768));
-            }
-            
-            onAudioData(int16Array.buffer);
-          }
+          onAudioData(int16Array.buffer);
         }
       };
       
@@ -114,7 +102,7 @@ export function useAudio() {
     try {
       setIsPlaying(true);
       
-      const audioContext = new AudioContext({ sampleRate: 16000 });
+      const audioContext = new AudioContext({ sampleRate: 24000 });
       
       // Convert int16 to float32
       const int16Array = new Int16Array(audioData);
@@ -123,7 +111,7 @@ export function useAudio() {
         float32Array[i] = int16Array[i] / 32768;
       }
       
-      const audioBuffer = audioContext.createBuffer(1, float32Array.length, 16000);
+      const audioBuffer = audioContext.createBuffer(1, float32Array.length, 24000);
       audioBuffer.getChannelData(0).set(float32Array);
       
       const source = audioContext.createBufferSource();
