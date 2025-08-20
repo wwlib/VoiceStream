@@ -89,12 +89,17 @@ export function VoiceChat() {
 
   // Handle recording toggle
   const handleToggleRecording = useCallback(async () => {
+    console.log('Toggle recording clicked. Current state:', { isRecording, hasAudioData, recordingStartTime });
+    
     if (isRecording) {
+      console.log('Stopping recording...');
       stopRecording();
       
       // Check if we have sufficient recording time and audio data
       const recordingDuration = recordingStartTime ? Date.now() - recordingStartTime : 0;
       const minRecordingTime = 200; // Minimum 200ms of recording
+      
+      console.log('Recording duration:', recordingDuration, 'ms, hasAudioData:', hasAudioData);
       
       if (recordingDuration < minRecordingTime || !hasAudioData) {
         toast({
@@ -113,19 +118,22 @@ export function VoiceChat() {
       setRecordingStartTime(null);
       setHasAudioData(false);
     } else {
+      console.log('Starting recording...');
       setRecordingStartTime(Date.now());
       setHasAudioData(false);
       
       const success = await startRecording((audioData) => {
         // Send audio data to server
         const base64Audio = arrayBufferToBase64(audioData);
-        console.log(`Sending audio to server (${base64Audio.length} chars base64)`);
+        console.log(`Audio callback triggered! Sending audio to server (${base64Audio.length} chars base64)`);
         sendMessage({
           type: 'input_audio_buffer.append',
           data: { audio: base64Audio },
         });
         setHasAudioData(true);
       });
+      
+      console.log('Recording start result:', success);
       
       if (!success) {
         toast({

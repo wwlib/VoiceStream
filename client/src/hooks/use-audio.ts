@@ -67,6 +67,8 @@ export function useAudio() {
         const level = Math.min(1, rms * 10); // Amplify for visibility
         setAudioLevel(level);
         
+        console.log('Audio process callback - recording:', isRecording, 'level:', level.toFixed(3), 'hasCallback:', !!onAudioData);
+        
         if (onAudioData && isRecording) {
           // Convert float32 to int16 - always send audio data while recording
           const int16Array = new Int16Array(channelData.length);
@@ -74,8 +76,8 @@ export function useAudio() {
             int16Array[i] = Math.max(-32768, Math.min(32767, channelData[i] * 32768));
           }
           
+          console.log('Calling onAudioData callback with', int16Array.buffer.byteLength, 'bytes');
           onAudioData(int16Array.buffer);
-          console.log('Sending audio data, level:', level.toFixed(3));
         }
       };
       
