@@ -32,6 +32,11 @@ export function VoiceChat() {
     requestPermission 
   } = useAudio();
 
+  // Debug error states and clear persistent errors
+  useEffect(() => {
+    console.log('Current error states:', { wsError, audioError, connectionStatus });
+  }, [wsError, audioError, connectionStatus]);
+
   // Handle incoming messages from WebSocket
   useEffect(() => {
     const unsubscribers = [
@@ -273,7 +278,9 @@ export function VoiceChat() {
         {/* Error Display */}
         {(wsError || audioError) && 
          !wsError?.includes('input_audio_buffer_commit_empty') && 
-         !audioError?.includes('input_audio_buffer_commit_empty') && (
+         !audioError?.includes('input_audio_buffer_commit_empty') && 
+         !wsError?.includes('buffer too small') &&
+         !audioError?.includes('buffer too small') && (
           <Alert className="mt-4 border-red-200 bg-red-50" data-testid="error-alert">
             <AlertCircle className="h-4 w-4 text-red-500" />
             <AlertDescription className="text-red-700">
@@ -281,6 +288,7 @@ export function VoiceChat() {
                 <div>
                   <h3 className="font-medium">Connection Error</h3>
                   <p className="mt-1">{wsError || audioError}</p>
+                  <p className="text-xs mt-1">Debug: wsError="{wsError}", audioError="{audioError}"</p>
                 </div>
                 <Button
                   variant="ghost"
