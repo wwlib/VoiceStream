@@ -16,6 +16,7 @@ export function VoiceChat() {
   const [audioBuffer, setAudioBuffer] = useState<ArrayBuffer[]>([]);
   const [recordingStartTime, setRecordingStartTime] = useState<number | null>(null);
   const [hasAudioData, setHasAudioData] = useState(false);
+  const [isCommitting, setIsCommitting] = useState(false);
   
   const { toast } = useToast();
   const { connectionStatus, error: wsError, sendMessage, onMessage } = useWebSocket();
@@ -73,11 +74,14 @@ export function VoiceChat() {
       }),
 
       onMessage('error', (data: { message: string }) => {
-        toast({
-          title: "Error",
-          description: data.message,
-          variant: "destructive",
-        });
+        // Only show error if it's not about multiple responses (which we expect)
+        if (!data.message.includes('conversation_already_has_active_response')) {
+          toast({
+            title: "Error",
+            description: data.message,
+            variant: "destructive",
+          });
+        }
         setIsProcessing(false);
       }),
     ];
@@ -89,7 +93,13 @@ export function VoiceChat() {
 
   // Handle recording toggle
   const handleToggleRecording = useCallback(async () => {
-    console.log('Toggle recording clicked. Current state:', { isRecording, hasAudioData, recordingStartTime });
+    console.log('Toggle recording clicked. Current state:', { isRecording, hasAudioData, recordingStartTime, isCommitting });
+    
+    // Prevent multiple clicks while committing
+    if (isCommitting) {
+      console.log('Already committing, ignoring click');
+      return;
+    }
     
     if (isRecording) {
       console.log('Stopping recording...');
@@ -112,12 +122,19 @@ export function VoiceChat() {
         return;
       }
       
-      // Commit the audio buffer
+      // Commit the audio buffer (only once)
+      setIsCommitting(true);
       console.log('Committing audio buffer');
       sendMessage({ type: 'input_audio_buffer.commit' });
-      setRecordingStartTime(null);
-      setHasAudioData(false);
-    } else {
+      
+      // Reset state after a delay to prevent multiple commits
+      setTimeout(() => {
+        setIsCommitting(false);
+        setRecordingStartTime(null);
+        setHasAudioData(false);
+      }, 1000);
+      
+    } else if (!isCommitting) {
       console.log('Starting recording...');
       setRecordingStartTime(Date.now());
       setHasAudioData(false);
@@ -144,7 +161,7 @@ export function VoiceChat() {
         setRecordingStartTime(null);
       }
     }
-  }, [isRecording, startRecording, stopRecording, sendMessage, toast, recordingStartTime, hasAudioData]);
+  }, [isRecording, startRecording, stopRecording, sendMessage, toast, recordingStartTime, hasAudioData, isCommitting]);
 
   // Handle permission request
   const handleRequestPermission = useCallback(async () => {
