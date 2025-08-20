@@ -97,39 +97,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
           switch (message.type) {
             case 'conversation.item.created':
               if (message.item.type === 'message') {
-                const conversationMessage: ConversationMessage = {
-                  id: message.item.id,
-                  type: message.item.role === 'user' ? 'user' : 'assistant',
-                  content: message.item.content?.[0]?.transcript || message.item.content?.[0]?.text || '',
-                  timestamp: new Date().toISOString(),
-                };
+                const itemContent = message.item.content?.[0]?.transcript || message.item.content?.[0]?.text || '';
+                
+                // Only create message if it has meaningful content
+                if (itemContent && itemContent.trim().length > 0) {
+                  const conversationMessage: ConversationMessage = {
+                    id: message.item.id,
+                    type: message.item.role === 'user' ? 'user' : 'assistant',
+                    content: itemContent.trim(),
+                    timestamp: new Date().toISOString(),
+                  };
 
-                // Update conversation in storage
-                const conversation = await storage.getConversation(sessionId);
-                if (conversation) {
-                  const updatedMessages = [...conversation.messages, conversationMessage];
-                  await storage.updateConversation(sessionId, updatedMessages);
+                  // Update conversation in storage
+                  const conversation = await storage.getConversation(sessionId);
+                  if (conversation) {
+                    const updatedMessages = [...conversation.messages, conversationMessage];
+                    await storage.updateConversation(sessionId, updatedMessages);
+                  }
+
+                  // Forward to client
+                  ws.send(JSON.stringify({
+                    type: 'conversation.item.create',
+                    data: conversationMessage,
+                  }));
+                } else {
+                  console.log('Skipping empty conversation item:', itemContent);
                 }
-
-                // Forward to client
-                ws.send(JSON.stringify({
-                  type: 'conversation.item.create',
-                  data: conversationMessage,
-                }));
               }
               break;
 
             case 'conversation.item.input_audio_transcription.completed':
               // User's speech transcription completed
               console.log('User transcript completed:', JSON.stringify(message, null, 2));
-              const userMessage: ConversationMessage = {
-                id: message.item_id || 'user_' + Date.now(),
-                type: 'user',
-                content: message.transcript || message.text || '',
-                timestamp: new Date().toISOString(),
-              };
+              const userTranscript = message.transcript || message.text || '';
+              
+              // Only create message if transcript has meaningful content
+              if (userTranscript && userTranscript.trim().length > 0) {
+                const userMessage: ConversationMessage = {
+                  id: message.item_id || 'user_' + Date.now(),
+                  type: 'user',
+                  content: userTranscript.trim(),
+                  timestamp: new Date().toISOString(),
+                };
 
-              if (userMessage.content) {
                 // Update conversation in storage
                 const userConversation = await storage.getConversation(sessionId);
                 if (userConversation) {
@@ -142,20 +152,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   type: 'conversation.item.create',
                   data: userMessage,
                 }));
+              } else {
+                console.log('Skipping empty user transcript:', userTranscript);
               }
               break;
 
             case 'response.audio_transcript.done':
               // Assistant's speech transcription completed
               console.log('Assistant transcript completed:', JSON.stringify(message, null, 2));
-              const assistantMessage: ConversationMessage = {
-                id: message.item_id || 'assistant_' + Date.now(),
-                type: 'assistant',
-                content: message.transcript || message.text || '',
-                timestamp: new Date().toISOString(),
-              };
+              const assistantTranscript = message.transcript || message.text || '';
+              
+              // Only create message if transcript has meaningful content
+              if (assistantTranscript && assistantTranscript.trim().length > 0) {
+                const assistantMessage: ConversationMessage = {
+                  id: message.item_id || 'assistant_' + Date.now(),
+                  type: 'assistant',
+                  content: assistantTranscript.trim(),
+                  timestamp: new Date().toISOString(),
+                };
 
-              if (assistantMessage.content) {
                 // Update conversation in storage
                 const assistantConversation = await storage.getConversation(sessionId);
                 if (assistantConversation) {
@@ -168,6 +183,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   type: 'conversation.item.create',
                   data: assistantMessage,
                 }));
+              } else {
+                console.log('Skipping empty assistant transcript:', assistantTranscript);
               }
               break;
 

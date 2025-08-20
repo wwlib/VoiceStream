@@ -39,7 +39,12 @@ export function VoiceChat() {
   useEffect(() => {
     const unsubscribers = [
       onMessage('conversation.item.create', (message: ConversationMessage) => {
-        setMessages(prev => [...prev, message]);
+        // Only add messages with actual content
+        if (message.content && message.content.trim().length > 0) {
+          setMessages(prev => [...prev, message]);
+        } else {
+          console.log('Skipping empty message:', message);
+        }
         setIsProcessing(false);
       }),
 
