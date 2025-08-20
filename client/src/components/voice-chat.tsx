@@ -108,6 +108,7 @@ export function VoiceChat() {
       }
       
       // Commit the audio buffer
+      console.log('Committing audio buffer');
       sendMessage({ type: 'input_audio_buffer.commit' });
       setRecordingStartTime(null);
       setHasAudioData(false);
@@ -118,6 +119,7 @@ export function VoiceChat() {
       const success = await startRecording((audioData) => {
         // Send audio data to server
         const base64Audio = arrayBufferToBase64(audioData);
+        console.log(`Sending audio to server (${base64Audio.length} chars base64)`);
         sendMessage({
           type: 'input_audio_buffer.append',
           data: { audio: base64Audio },

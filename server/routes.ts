@@ -194,19 +194,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
           case 'input_audio_buffer.append':
             // Forward audio to OpenAI
             if (client.openaiWs && client.openaiWs.readyState === WebSocket.OPEN) {
+              console.log(`Forwarding audio to OpenAI (${message.data.audio.length} bytes)`);
               client.openaiWs.send(JSON.stringify({
                 type: 'input_audio_buffer.append',
                 audio: message.data.audio,
               }));
+            } else {
+              console.log('OpenAI WebSocket not ready, dropping audio data');
             }
             break;
 
           case 'input_audio_buffer.commit':
             // Commit audio buffer
             if (client.openaiWs && client.openaiWs.readyState === WebSocket.OPEN) {
+              console.log('Committing audio buffer to OpenAI');
               client.openaiWs.send(JSON.stringify({
                 type: 'input_audio_buffer.commit',
               }));
+            } else {
+              console.log('OpenAI WebSocket not ready, cannot commit audio buffer');
             }
             break;
 
