@@ -54,6 +54,9 @@ export function useAudio() {
       // Create processor for real-time audio data
       processorRef.current = audioContextRef.current.createScriptProcessor(1024, 1, 1);
       
+      // Store the callback in a ref to avoid stale closure issues
+      const audioCallbackRef = { current: onAudioData };
+      
       processorRef.current.onaudioprocess = (event) => {
         const inputBuffer = event.inputBuffer;
         const channelData = inputBuffer.getChannelData(0);
@@ -67,17 +70,16 @@ export function useAudio() {
         const level = Math.min(1, rms * 10); // Amplify for visibility
         setAudioLevel(level);
         
-        console.log('Audio process callback - recording:', isRecording, 'level:', level.toFixed(3), 'hasCallback:', !!onAudioData);
-        
-        if (onAudioData && isRecording) {
+        // Use callback directly from ref to avoid stale closure
+        if (audioCallbackRef.current) {
           // Convert float32 to int16 - always send audio data while recording
           const int16Array = new Int16Array(channelData.length);
           for (let i = 0; i < channelData.length; i++) {
             int16Array[i] = Math.max(-32768, Math.min(32767, channelData[i] * 32768));
           }
           
-          console.log('Calling onAudioData callback with', int16Array.buffer.byteLength, 'bytes');
-          onAudioData(int16Array.buffer);
+          console.log('Sending audio data, level:', level.toFixed(3), 'bytes:', int16Array.buffer.byteLength);
+          audioCallbackRef.current(int16Array.buffer);
         }
       };
       
@@ -93,7 +95,7 @@ export function useAudio() {
       setError('Failed to start recording');
       return false;
     }
-  }, [isRecording, requestPermission]);
+  }, [requestPermission]);
 
   // Stop recording
   const stopRecording = useCallback(() => {
