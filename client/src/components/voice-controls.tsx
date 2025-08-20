@@ -22,15 +22,15 @@ export function VoiceControls({
   const getStatusText = () => {
     if (!hasPermission) return 'Enable microphone access';
     if (isProcessing) return 'Processing...';
-    if (isRecording) return 'Recording... Click to stop';
-    return 'Click to start recording';
+    if (isRecording) return 'Listening... Click to stop';
+    return 'Click to start listening';
   };
 
   const getStatusDetail = () => {
     if (!hasPermission) return 'Microphone access is required for voice chat';
     if (isProcessing) return 'AI is generating a response';
-    if (isRecording) return 'Speak clearly for at least 200ms';
-    return 'Make sure your microphone is enabled';
+    if (isRecording) return 'Start speaking - I\'ll respond automatically when you finish';
+    return 'Voice Assistant with automatic response detection';
   };
 
   const getButtonIcon = () => {
@@ -43,7 +43,7 @@ export function VoiceControls({
     if (hasPermission === false) return 'bg-red-500 hover:bg-red-600';
     if (isProcessing) return 'bg-amber-500 cursor-not-allowed';
     if (isRecording) return 'bg-red-500 hover:bg-red-600 animate-pulse';
-    return 'bg-blue-600 hover:bg-blue-700';
+    return 'bg-green-600 hover:bg-green-700';
   };
 
   const handleButtonClick = () => {

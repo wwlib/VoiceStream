@@ -14,9 +14,8 @@ export function VoiceChat() {
   const [messages, setMessages] = useState<ConversationMessage[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [audioBuffer, setAudioBuffer] = useState<ArrayBuffer[]>([]);
-  const [recordingStartTime, setRecordingStartTime] = useState<number | null>(null);
+  const [isListening, setIsListening] = useState(false);
   const [hasAudioData, setHasAudioData] = useState(false);
-  const [isCommitting, setIsCommitting] = useState(false);
   
   const { toast } = useToast();
   const { connectionStatus, error: wsError, sendMessage, onMessage } = useWebSocket();
@@ -32,10 +31,6 @@ export function VoiceChat() {
     requestPermission 
   } = useAudio();
 
-  // Debug error states and clear persistent errors
-  useEffect(() => {
-    console.log('Current error states:', { wsError, audioError, connectionStatus });
-  }, [wsError, audioError, connectionStatus]);
 
   // Handle incoming messages from WebSocket
   useEffect(() => {
@@ -77,10 +72,12 @@ export function VoiceChat() {
 
       onMessage('input_audio_buffer.speech_started', () => {
         setIsProcessing(true);
+        console.log('Speech detected - processing...');
       }),
 
       onMessage('input_audio_buffer.speech_stopped', () => {
-        // Speech ended, request response
+        console.log('Speech stopped - requesting AI response...');
+        // Speech ended, request response automatically 
         sendMessage({ type: 'response.create' });
       }),
 
@@ -103,58 +100,21 @@ export function VoiceChat() {
     };
   }, [onMessage, sendMessage, playAudio, audioBuffer, toast]);
 
-  // Handle recording toggle
-  const handleToggleRecording = useCallback(async () => {
-    console.log('Toggle recording clicked. Current state:', { isRecording, hasAudioData, recordingStartTime, isCommitting });
+  // Handle listening toggle (continuous listening with VAD)
+  const handleToggleListening = useCallback(async () => {
+    console.log('Toggle listening clicked. Current state:', { isListening, isRecording });
     
-    // Prevent multiple clicks while committing
-    if (isCommitting) {
-      console.log('Already committing, ignoring click');
-      return;
-    }
-    
-    if (isRecording) {
-      console.log('Stopping recording...');
+    if (isListening) {
+      console.log('Stopping continuous listening...');
       stopRecording();
-      
-      // Check if we have sufficient recording time and audio data
-      const recordingDuration = recordingStartTime ? Date.now() - recordingStartTime : 0;
-      const minRecordingTime = 200; // Minimum 200ms of recording
-      
-      console.log('Recording duration:', recordingDuration, 'ms, hasAudioData:', hasAudioData);
-      
-      if (recordingDuration < minRecordingTime || !hasAudioData) {
-        toast({
-          title: "Recording Too Short",
-          description: "Please record for at least 200ms and speak into the microphone.",
-          variant: "destructive",
-        });
-        setRecordingStartTime(null);
-        setHasAudioData(false);
-        return;
-      }
-      
-      // Commit the audio buffer (only once)
-      setIsCommitting(true);
-      console.log('Committing audio buffer');
-      sendMessage({ type: 'input_audio_buffer.commit' });
-      
-      // Reset state after a delay to prevent multiple commits
-      setTimeout(() => {
-        setIsCommitting(false);
-        setRecordingStartTime(null);
-        setHasAudioData(false);
-      }, 1000);
-      
-    } else if (!isCommitting) {
-      console.log('Starting recording...');
-      setRecordingStartTime(Date.now());
+      setIsListening(false);
       setHasAudioData(false);
+    } else {
+      console.log('Starting continuous listening...');
       
       const success = await startRecording((audioData) => {
-        // Send audio data to server
+        // Continuously send audio data to server for VAD processing
         const base64Audio = arrayBufferToBase64(audioData);
-        console.log(`Audio callback triggered! Sending audio to server (${base64Audio.length} chars base64)`);
         sendMessage({
           type: 'input_audio_buffer.append',
           data: { audio: base64Audio },
@@ -162,18 +122,21 @@ export function VoiceChat() {
         setHasAudioData(true);
       });
       
-      console.log('Recording start result:', success);
-      
-      if (!success) {
+      if (success) {
+        setIsListening(true);
         toast({
-          title: "Recording Failed",
+          title: "Voice Assistant Active",
+          description: "Start speaking - I'll respond automatically when you finish.",
+        });
+      } else {
+        toast({
+          title: "Microphone Access Failed",
           description: "Could not access microphone. Please check permissions.",
           variant: "destructive",
         });
-        setRecordingStartTime(null);
       }
     }
-  }, [isRecording, startRecording, stopRecording, sendMessage, toast, recordingStartTime, hasAudioData, isCommitting]);
+  }, [isListening, isRecording, startRecording, stopRecording, sendMessage, toast]);
 
   // Handle permission request
   const handleRequestPermission = useCallback(async () => {
@@ -266,11 +229,11 @@ export function VoiceChat() {
         
         <div className="mt-6">
           <VoiceControls
-            isRecording={isRecording}
+            isRecording={isListening}
             isProcessing={isProcessing || isPlaying}
             hasPermission={hasPermission}
             audioLevel={audioLevel}
-            onToggleRecording={handleToggleRecording}
+            onToggleRecording={handleToggleListening}
             onRequestPermission={handleRequestPermission}
           />
         </div>
@@ -288,7 +251,6 @@ export function VoiceChat() {
                 <div>
                   <h3 className="font-medium">Connection Error</h3>
                   <p className="mt-1">{wsError || audioError}</p>
-                  <p className="text-xs mt-1">Debug: wsError="{wsError}", audioError="{audioError}"</p>
                 </div>
                 <Button
                   variant="ghost"
