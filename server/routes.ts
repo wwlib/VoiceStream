@@ -66,7 +66,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       openaiWs.on('open', () => {
         console.log('Connected to OpenAI Realtime API');
         
-        // Configure the session
+        // Configure the session (with default voice)
         openaiWs.send(JSON.stringify({
           type: 'session.update',
           session: {
@@ -272,6 +272,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }));
             } else {
               console.log('OpenAI WebSocket not ready, cannot commit audio buffer');
+            }
+            break;
+
+          case 'session.update':
+            // Update session configuration (e.g., voice change)
+            if (client.openaiWs && client.openaiWs.readyState === WebSocket.OPEN) {
+              console.log('Updating session configuration:', message.data);
+              client.openaiWs.send(JSON.stringify({
+                type: 'session.update',
+                session: message.data.session
+              }));
             }
             break;
 

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ConversationArea } from './conversation-area';
 import { VoiceControls } from './voice-controls';
+import { VoiceSelector } from './voice-selector';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, Wifi, WifiOff, Clock, Mic } from 'lucide-react';
@@ -16,6 +17,7 @@ export function VoiceChat() {
   const [audioBuffer, setAudioBuffer] = useState<ArrayBuffer[]>([]);
   const [isListening, setIsListening] = useState(false);
   const [hasAudioData, setHasAudioData] = useState(false);
+  const [currentVoice, setCurrentVoice] = useState('alloy');
   
   const { toast } = useToast();
   const { connectionStatus, error: wsError, sendMessage, onMessage } = useWebSocket();
@@ -138,6 +140,40 @@ export function VoiceChat() {
     }
   }, [isListening, isRecording, startRecording, stopRecording, sendMessage, toast]);
 
+  // Handle voice change
+  const handleVoiceChange = useCallback((voice: string) => {
+    console.log('Changing voice to:', voice);
+    setCurrentVoice(voice);
+    
+    // Send voice update to server
+    sendMessage({
+      type: 'session.update',
+      data: {
+        session: {
+          modalities: ['text', 'audio'],
+          instructions: 'You are a helpful assistant. Respond conversationally and naturally.',
+          voice: voice,
+          input_audio_format: 'pcm16',
+          output_audio_format: 'pcm16',
+          input_audio_transcription: {
+            model: 'whisper-1',
+          },
+          turn_detection: {
+            type: 'server_vad',
+            threshold: 0.5,
+            prefix_padding_ms: 300,
+            silence_duration_ms: 500,
+          },
+        }
+      }
+    });
+
+    toast({
+      title: "Voice Updated",
+      description: `Voice changed to ${voice}. The new voice will be used for the next response.`,
+    });
+  }, [sendMessage, toast]);
+
   // Handle permission request
   const handleRequestPermission = useCallback(async () => {
     const granted = await requestPermission();
@@ -227,15 +263,25 @@ export function VoiceChat() {
           onClearHistory={handleClearHistory}
         />
         
-        <div className="mt-6">
-          <VoiceControls
-            isRecording={isListening}
-            isProcessing={isProcessing || isPlaying}
-            hasPermission={hasPermission}
-            audioLevel={audioLevel}
-            onToggleRecording={handleToggleListening}
-            onRequestPermission={handleRequestPermission}
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+          <div>
+            <VoiceControls
+              isRecording={isListening}
+              isProcessing={isProcessing || isPlaying}
+              hasPermission={hasPermission}
+              audioLevel={audioLevel}
+              onToggleRecording={handleToggleListening}
+              onRequestPermission={handleRequestPermission}
+            />
+          </div>
+          
+          <div>
+            <VoiceSelector
+              currentVoice={currentVoice}
+              onVoiceChange={handleVoiceChange}
+              disabled={isProcessing || isListening}
+            />
+          </div>
         </div>
 
         {/* Error Display */}
