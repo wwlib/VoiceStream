@@ -1,0 +1,150 @@
+07:12:37.761 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+07:12:37.761 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+07:12:37.761 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+07:12:37.761 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+07:12:37.761 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+07:12:37.761 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+07:12:37.761 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+07:12:37.761 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+07:12:37.761 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+07:12:37.761 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+07:12:37.761 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+07:12:37.762 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+07:12:37.762 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+07:12:37.762 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+07:12:37.762 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+07:12:37.762 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+07:12:37.762 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+07:12:37.762 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+07:12:37.762 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+07:12:37.762 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+07:12:37.762 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+07:12:37.762 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+07:12:37.762 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+07:12:37.762 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+07:12:37.762 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+07:12:37.762 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+07:12:37.762 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+07:12:37.762 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+07:12:37.762 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+07:12:37.762 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+07:12:37.762 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+07:12:37.762 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+07:12:37.762 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+07:06:42.364 VoiceStream:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+07:06:42.364 VoiceStream:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+07:06:42.364 VoiceStream:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+07:06:42.852 _app-5effca3d7dbce84c.js:13 
+      /////////////////////
+   ///////////////////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////        Curious and driven?
+  ///////////////@@@@@@@///////        Work with us!
+  ///////////////@@@@@@@///////
+  ///////////////@@@@@@@///////        https://join.replit.com/hack.with.us
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@#//////////////
+   ///////////////////////////
+      /////////////////////
+      
+07:06:43.681 _app-5effca3d7dbce84c.js:13 [LaunchDarkly] LaunchDarkly client initialized
+07:06:44.618 VoiceStream:1 Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner.
+07:12:40.987 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+07:12:40.987 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+07:12:40.987 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+07:12:40.987 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+07:12:40.987 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+07:12:40.987 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+07:12:40.987 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+07:06:45.191 framework-9604e9a1b5ea3c0c.js:1 Unrecognized feature: 'ambient-light-sensor'.
+_ @ framework-9604e9a1b5ea3c0c.js:1
+07:06:45.191 framework-9604e9a1b5ea3c0c.js:1 Unrecognized feature: 'battery'.
+_ @ framework-9604e9a1b5ea3c0c.js:1
+07:06:45.191 framework-9604e9a1b5ea3c0c.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+_ @ framework-9604e9a1b5ea3c0c.js:1
+07:06:45.191 framework-9604e9a1b5ea3c0c.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+_ @ framework-9604e9a1b5ea3c0c.js:1
+07:06:45.191 framework-9604e9a1b5ea3c0c.js:1 Unrecognized feature: 'layout-animations'.
+_ @ framework-9604e9a1b5ea3c0c.js:1
+07:06:45.191 framework-9604e9a1b5ea3c0c.js:1 Unrecognized feature: 'legacy-image-formats'.
+_ @ framework-9604e9a1b5ea3c0c.js:1
+07:06:45.191 framework-9604e9a1b5ea3c0c.js:1 Unrecognized feature: 'navigation-override'.
+_ @ framework-9604e9a1b5ea3c0c.js:1
+07:06:45.191 framework-9604e9a1b5ea3c0c.js:1 Unrecognized feature: 'oversized-images'.
+_ @ framework-9604e9a1b5ea3c0c.js:1
+07:06:45.191 framework-9604e9a1b5ea3c0c.js:1 Unrecognized feature: 'publickey-credentials'.
+_ @ framework-9604e9a1b5ea3c0c.js:1
+07:06:45.191 framework-9604e9a1b5ea3c0c.js:1 Unrecognized feature: 'speaker-selection'.
+_ @ framework-9604e9a1b5ea3c0c.js:1
+07:06:45.191 framework-9604e9a1b5ea3c0c.js:1 Unrecognized feature: 'unoptimized-images'.
+_ @ framework-9604e9a1b5ea3c0c.js:1
+07:06:45.191 framework-9604e9a1b5ea3c0c.js:1 Unrecognized feature: 'unsized-media'.
+_ @ framework-9604e9a1b5ea3c0c.js:1
+07:06:45.191 framework-9604e9a1b5ea3c0c.js:1 Unrecognized feature: 'pointer-lock'.
+_ @ framework-9604e9a1b5ea3c0c.js:1
+07:06:45.191 framework-9604e9a1b5ea3c0c.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+_ @ framework-9604e9a1b5ea3c0c.js:1
+07:06:45.192 framework-9604e9a1b5ea3c0c.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+_ @ framework-9604e9a1b5ea3c0c.js:1
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'ambient-light-sensor'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'ambient-light-sensor'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'battery'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'battery'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'execution-while-not-rendered'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'execution-while-not-rendered'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'execution-while-out-of-viewport'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'execution-while-out-of-viewport'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'layout-animations'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'layout-animations'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'legacy-image-formats'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'legacy-image-formats'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'navigation-override'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'navigation-override'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'oversized-images'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'oversized-images'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'publickey-credentials'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'publickey-credentials'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'speaker-selection'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'speaker-selection'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'unoptimized-images'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'unoptimized-images'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'unsized-media'.
+07:10:27.434 workspace_iframe.html:32 Unrecognized feature: 'unsized-media'.
+07:10:27.434 workspace_iframe.html:32 Allow attribute will take precedence over 'allowfullscreen'.
+07:10:27.434 workspace_iframe.html:32 Allow attribute will take precedence over 'allowfullscreen'.
+07:10:27.435 workspace_iframe.html:32 Allow attribute will take precedence over 'allowpaymentrequest'.
+07:10:27.435 workspace_iframe.html:32 Allow attribute will take precedence over 'allowpaymentrequest'.
+07:10:31.461 Network.js:227 WebSocket connection to 'wss://1cc4e4f9-9d3e-469f-a208-45e0e3a2c469-00-2slrratvskoo7.riker.replit.dev/?token=aCG3UlR21Hv_' failed: 
+t @ Network.js:227
+07:10:31.461  WebSocket connection to 'wss://1cc4e4f9-9d3e-469f-a208-45e0e3a2c469-00-2slrratvskoo7.riker.replit.dev/?token=aCG3UlR21Hv_' failed: 
+t @ eruda.js:2
+07:10:52.058 Network.js:227 WebSocket connection to 'wss://1cc4e4f9-9d3e-469f-a208-45e0e3a2c469-00-2slrratvskoo7.riker.replit.dev/?token=aCG3UlR21Hv_' failed: 
+t @ Network.js:227
+07:10:52.058  WebSocket connection to 'wss://1cc4e4f9-9d3e-469f-a208-45e0e3a2c469-00-2slrratvskoo7.riker.replit.dev/?token=aCG3UlR21Hv_' failed: 
+t @ eruda.js:2
+07:10:52.058 Network.js:227 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=aCG3UlR21Hv_' is invalid.
+    at new t (Network.js:227:18)
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)
+07:10:52.429 Console.js:61 WebSocket connected
+07:11:00.523 use-audio.ts:55 [Deprecation] The ScriptProcessorNode is deprecated. Use AudioWorkletNode instead. (https://bit.ly/audio-worklet)
+(anonymous) @ use-audio.ts:55
+07:11:00.523  [Deprecation] The ScriptProcessorNode is deprecated. Use AudioWorkletNode instead. (https://bit.ly/audio-worklet)
+(anonymous) @ 1cc4e4f9-9d3e-469f-a…oks/use-audio.ts:43
+07:12:42.886 client:536 WebSocket connection to 'wss://1cc4e4f9-9d3e-469f-a208-45e0e3a2c469-00-2slrratvskoo7.riker.replit.dev/?token=aCG3UlR21Hv_' failed: 
+t @ Network.js:227
+setupWebSocket @ client:536
+(anonymous) @ client:531
+07:12:42.889 Network.js:227 Uncaught (in promise) SyntaxError: Failed to construct 'WebSocket': The URL 'wss://localhost:undefined/?token=aCG3UlR21Hv_' is invalid.
+    at new t (Network.js:227:18)
+    at setupWebSocket (client:536:19)
+    at fallback (client:509:16)
+    at WebSocket.<anonymous> (client:555:7)
+t @ Network.js:227
+setupWebSocket @ client:536
+fallback @ client:509
+(anonymous) @ client:555
+07:12:43.670 Console.js:61 WebSocket connected
