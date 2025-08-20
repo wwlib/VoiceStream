@@ -61,23 +61,27 @@ export function VoiceChat() {
       }),
 
       onMessage('response.audio.done', () => {
-        // Play accumulated audio and reset response state
-        if (audioBuffer.length > 0) {
-          const totalLength = audioBuffer.reduce((sum, buffer) => sum + buffer.byteLength, 0);
-          const combinedBuffer = new ArrayBuffer(totalLength);
-          const combinedView = new Uint8Array(combinedBuffer);
-          
-          let offset = 0;
-          audioBuffer.forEach(buffer => {
-            combinedView.set(new Uint8Array(buffer), offset);
-            offset += buffer.byteLength;
-          });
-          
-          playAudio(combinedBuffer);
-          setAudioBuffer([]);
-        }
-        setIsResponsePending(false);
-        setIsProcessing(false);
+        // Add small delay to ensure all audio chunks are processed
+        setTimeout(() => {
+          // Play accumulated audio and reset response state
+          if (audioBuffer.length > 0) {
+            const totalLength = audioBuffer.reduce((sum, buffer) => sum + buffer.byteLength, 0);
+            const combinedBuffer = new ArrayBuffer(totalLength);
+            const combinedView = new Uint8Array(combinedBuffer);
+            
+            let offset = 0;
+            audioBuffer.forEach(buffer => {
+              combinedView.set(new Uint8Array(buffer), offset);
+              offset += buffer.byteLength;
+            });
+            
+            console.log(`Playing complete audio response: ${totalLength} bytes from ${audioBuffer.length} chunks`);
+            playAudio(combinedBuffer);
+            setAudioBuffer([]);
+          }
+          setIsResponsePending(false);
+          setIsProcessing(false);
+        }, 100); // 100ms delay to ensure all chunks are received
       }),
 
       onMessage('input_audio_buffer.speech_started', () => {
