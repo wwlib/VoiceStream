@@ -1,0 +1,154 @@
+import { useRef, useState, useCallback, useEffect } from 'react';
+
+export function useAudio() {
+  const [isRecording, setIsRecording] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const audioBufferRef = useRef<Float32Array[]>([]);
+  const processorRef = useRef<ScriptProcessorNode | null>(null);
+
+  // Request microphone permission
+  const requestPermission = useCallback(async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: {
+          sampleRate: 16000,
+          channelCount: 1,
+          echoCancellation: true,
+          noiseSuppression: true,
+        } 
+      });
+      
+      streamRef.current = stream;
+      setHasPermission(true);
+      setError(null);
+      
+      return true;
+    } catch (error) {
+      console.error('Error requesting microphone permission:', error);
+      setError('Microphone permission denied');
+      setHasPermission(false);
+      return false;
+    }
+  }, []);
+
+  // Start recording
+  const startRecording = useCallback(async (onAudioData?: (audioData: ArrayBuffer) => void) => {
+    if (!streamRef.current) {
+      const permitted = await requestPermission();
+      if (!permitted) return false;
+    }
+
+    try {
+      // Create audio context for processing
+      audioContextRef.current = new AudioContext({ sampleRate: 16000 });
+      const source = audioContextRef.current.createMediaStreamSource(streamRef.current!);
+      
+      // Create processor for real-time audio data
+      processorRef.current = audioContextRef.current.createScriptProcessor(4096, 1, 1);
+      
+      processorRef.current.onaudioprocess = (event) => {
+        if (onAudioData && isRecording) {
+          const inputBuffer = event.inputBuffer;
+          const channelData = inputBuffer.getChannelData(0);
+          
+          // Convert float32 to int16
+          const int16Array = new Int16Array(channelData.length);
+          for (let i = 0; i < channelData.length; i++) {
+            int16Array[i] = Math.max(-32768, Math.min(32767, channelData[i] * 32768));
+          }
+          
+          onAudioData(int16Array.buffer);
+        }
+      };
+      
+      source.connect(processorRef.current);
+      processorRef.current.connect(audioContextRef.current.destination);
+      
+      setIsRecording(true);
+      setError(null);
+      return true;
+      
+    } catch (error) {
+      console.error('Error starting recording:', error);
+      setError('Failed to start recording');
+      return false;
+    }
+  }, [isRecording, requestPermission]);
+
+  // Stop recording
+  const stopRecording = useCallback(() => {
+    if (processorRef.current) {
+      processorRef.current.disconnect();
+      processorRef.current = null;
+    }
+    
+    if (audioContextRef.current) {
+      audioContextRef.current.close();
+      audioContextRef.current = null;
+    }
+    
+    setIsRecording(false);
+  }, []);
+
+  // Play audio from array buffer
+  const playAudio = useCallback(async (audioData: ArrayBuffer) => {
+    try {
+      setIsPlaying(true);
+      
+      const audioContext = new AudioContext({ sampleRate: 16000 });
+      
+      // Convert int16 to float32
+      const int16Array = new Int16Array(audioData);
+      const float32Array = new Float32Array(int16Array.length);
+      for (let i = 0; i < int16Array.length; i++) {
+        float32Array[i] = int16Array[i] / 32768;
+      }
+      
+      const audioBuffer = audioContext.createBuffer(1, float32Array.length, 16000);
+      audioBuffer.getChannelData(0).set(float32Array);
+      
+      const source = audioContext.createBufferSource();
+      source.buffer = audioBuffer;
+      source.connect(audioContext.destination);
+      
+      source.onended = () => {
+        setIsPlaying(false);
+        audioContext.close();
+      };
+      
+      source.start();
+      
+    } catch (error) {
+      console.error('Error playing audio:', error);
+      setError('Failed to play audio');
+      setIsPlaying(false);
+    }
+  }, []);
+
+  // Cleanup
+  useEffect(() => {
+    return () => {
+      stopRecording();
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+      }
+    };
+  }, [stopRecording]);
+
+  return {
+    isRecording,
+    isPlaying,
+    hasPermission,
+    error,
+    startRecording,
+    stopRecording,
+    playAudio,
+    requestPermission,
+  };
+}
