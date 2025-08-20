@@ -47,7 +47,8 @@ export function useWebSocket() {
             // Only set error if it's not a harmless one
             const errorMsg = message.data.message;
             if (!errorMsg.includes('input_audio_buffer_commit_empty') && 
-                !errorMsg.includes('conversation_already_has_active_response')) {
+                !errorMsg.includes('conversation_already_has_active_response') &&
+                !errorMsg.includes('buffer too small')) {
               setError(errorMsg);
             } else {
               // Clear error for harmless errors

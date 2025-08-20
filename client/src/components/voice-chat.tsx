@@ -18,6 +18,7 @@ export function VoiceChat() {
   const [isListening, setIsListening] = useState(false);
   const [hasAudioData, setHasAudioData] = useState(false);
   const [currentVoice, setCurrentVoice] = useState('alloy');
+  const [isResponsePending, setIsResponsePending] = useState(false);
   
   const { toast } = useToast();
   const { connectionStatus, error: wsError, sendMessage, onMessage } = useWebSocket();
@@ -55,7 +56,7 @@ export function VoiceChat() {
       }),
 
       onMessage('response.audio.done', () => {
-        // Play accumulated audio
+        // Play accumulated audio and reset response state
         if (audioBuffer.length > 0) {
           const totalLength = audioBuffer.reduce((sum, buffer) => sum + buffer.byteLength, 0);
           const combinedBuffer = new ArrayBuffer(totalLength);
@@ -70,6 +71,8 @@ export function VoiceChat() {
           playAudio(combinedBuffer);
           setAudioBuffer([]);
         }
+        setIsResponsePending(false);
+        setIsProcessing(false);
       }),
 
       onMessage('input_audio_buffer.speech_started', () => {
@@ -79,28 +82,40 @@ export function VoiceChat() {
 
       onMessage('input_audio_buffer.speech_stopped', () => {
         console.log('Speech stopped - requesting AI response...');
-        // Speech ended, request response automatically 
-        sendMessage({ type: 'response.create' });
+        // Only request response if none is already pending
+        if (!isResponsePending) {
+          setIsResponsePending(true);
+          sendMessage({ type: 'response.create' });
+        } else {
+          console.log('Response already pending, skipping request');
+        }
       }),
 
       onMessage('error', (data: { message: string }) => {
-        // Only show error if it's not about expected/harmless errors
-        if (!data.message.includes('conversation_already_has_active_response') && 
-            !data.message.includes('input_audio_buffer_commit_empty')) {
+        // Handle response collision errors silently
+        if (data.message.includes('conversation_already_has_active_response')) {
+          console.log('Response collision detected - this is normal with VAD');
+          setIsResponsePending(false);
+          return;
+        }
+        
+        // Only show error if it's not about other expected/harmless errors
+        if (!data.message.includes('input_audio_buffer_commit_empty')) {
           toast({
-            title: "Error",
+            title: "Error", 
             description: data.message,
             variant: "destructive",
           });
         }
         setIsProcessing(false);
+        setIsResponsePending(false);
       }),
     ];
 
     return () => {
       unsubscribers.forEach(unsub => unsub());
     };
-  }, [onMessage, sendMessage, playAudio, audioBuffer, toast]);
+  }, [onMessage, sendMessage, playAudio, audioBuffer, toast, isResponsePending]);
 
   // Handle listening toggle (continuous listening with VAD)
   const handleToggleListening = useCallback(async () => {
