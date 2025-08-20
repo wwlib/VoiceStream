@@ -80,8 +80,9 @@ export function VoiceChat() {
       }),
 
       onMessage('error', (data: { message: string }) => {
-        // Only show error if it's not about multiple responses (which we expect)
-        if (!data.message.includes('conversation_already_has_active_response')) {
+        // Only show error if it's not about expected/harmless errors
+        if (!data.message.includes('conversation_already_has_active_response') && 
+            !data.message.includes('input_audio_buffer_commit_empty')) {
           toast({
             title: "Error",
             description: data.message,
@@ -270,7 +271,9 @@ export function VoiceChat() {
         </div>
 
         {/* Error Display */}
-        {(wsError || audioError) && (
+        {(wsError || audioError) && 
+         !wsError?.includes('input_audio_buffer_commit_empty') && 
+         !audioError?.includes('input_audio_buffer_commit_empty') && (
           <Alert className="mt-4 border-red-200 bg-red-50" data-testid="error-alert">
             <AlertCircle className="h-4 w-4 text-red-500" />
             <AlertDescription className="text-red-700">

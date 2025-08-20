@@ -119,6 +119,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }
               break;
 
+            case 'conversation.item.input_audio_transcription.completed':
+              // User's speech transcription completed
+              const userMessage: ConversationMessage = {
+                id: message.item_id || 'user_' + Date.now(),
+                type: 'user',
+                content: message.transcript || '',
+                timestamp: new Date().toISOString(),
+              };
+
+              // Update conversation in storage
+              const userConversation = await storage.getConversation(sessionId);
+              if (userConversation) {
+                const updatedMessages = [...userConversation.messages, userMessage];
+                await storage.updateConversation(sessionId, updatedMessages);
+              }
+
+              // Forward to client
+              ws.send(JSON.stringify({
+                type: 'conversation.item.create',
+                data: userMessage,
+              }));
+              break;
+
+            case 'response.audio_transcript.done':
+              // Assistant's speech transcription completed
+              const assistantMessage: ConversationMessage = {
+                id: message.item_id || 'assistant_' + Date.now(),
+                type: 'assistant',
+                content: message.transcript || '',
+                timestamp: new Date().toISOString(),
+              };
+
+              // Update conversation in storage
+              const assistantConversation = await storage.getConversation(sessionId);
+              if (assistantConversation) {
+                const updatedMessages = [...assistantConversation.messages, assistantMessage];
+                await storage.updateConversation(sessionId, updatedMessages);
+              }
+
+              // Forward to client
+              ws.send(JSON.stringify({
+                type: 'conversation.item.create',
+                data: assistantMessage,
+              }));
+              break;
+
             case 'response.audio.delta':
               // Forward audio data to client
               if (message.delta) {
