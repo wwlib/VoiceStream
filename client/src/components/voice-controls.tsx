@@ -49,7 +49,8 @@ export function VoiceControls({
   const handleButtonClick = () => {
     if (hasPermission === false) {
       onRequestPermission();
-    } else if (!isProcessing) {
+    } else {
+      // Always allow toggle - even during processing for manual stop
       onToggleRecording();
     }
   };
@@ -70,7 +71,7 @@ export function VoiceControls({
             
             <Button
               onClick={handleButtonClick}
-              disabled={isProcessing}
+              disabled={false}
               className={`relative w-20 h-20 rounded-full shadow-lg transition-all duration-200 text-white group ${getButtonClass()}`}
               data-testid="button-record"
             >

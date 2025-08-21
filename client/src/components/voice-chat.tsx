@@ -132,9 +132,18 @@ export function VoiceChat() {
     
     if (isListening) {
       console.log('Stopping continuous listening...');
+      
+      // Send commit signal to server to finalize any pending audio
+      if (hasAudioData) {
+        sendMessage({
+          type: 'input_audio_buffer.commit'
+        });
+      }
+      
       stopRecording();
       setIsListening(false);
       setHasAudioData(false);
+      setIsProcessing(false);
     } else {
       console.log('Starting continuous listening...');
       
